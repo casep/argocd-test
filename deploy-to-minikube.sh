@@ -57,17 +57,17 @@ if ! kubectl get namespace argocd &> /dev/null; then
     exit 1
 fi
 
-# Check if ArgoCD pods are running
-if ! kubectl get pods -n default | grep -q "argocd-demo-server.*Running"; then
+# Check if ArgoCD pods are running in argocd namespace
+if ! kubectl get pods -n argocd | grep -q "argocd-demo-server.*Running"; then
     print_error "ArgoCD server is not running. Please ensure ArgoCD is properly deployed"
     exit 1
 fi
-print_success "ArgoCD is running"
+print_success "ArgoCD is running in argocd namespace"
 
 echo ""
 print_status "Current setup:"
-echo "- ArgoCD is running on Minikube"
-echo "- Application will deploy to the same Minikube cluster"
+echo "- ArgoCD is running on Minikube (argocd namespace)"
+echo "- Demo application will deploy to demo-app namespace"
 echo "- Service will be accessible via NodePort 30081"
 echo ""
 
@@ -94,11 +94,11 @@ kubectl get application argocd-demo-app -n argocd
 
 echo ""
 print_status "Pod Status:"
-kubectl get pods -l app=argocd-demo-app 2>/dev/null || print_warning "Pods not yet created"
+kubectl get pods -l app=argocd-demo-app -n demo-app 2>/dev/null || print_warning "Pods not yet created"
 
 echo ""
 print_status "Service Status:"
-kubectl get svc argocd-demo-app-service 2>/dev/null || print_warning "Service not yet created"
+kubectl get svc argocd-demo-app-service -n demo-app 2>/dev/null || print_warning "Service not yet created"
 
 echo ""
 print_success "Deployment completed!"

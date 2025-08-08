@@ -36,34 +36,41 @@ echo "================================"
 cleanup_demo_app() {
     print_status "Cleaning up demo application..."
     
-    # Delete ArgoCD application
+    # Delete ArgoCD application from argocd namespace
     if kubectl get application argocd-demo-app -n argocd &> /dev/null; then
-        print_status "Deleting ArgoCD application..."
+        print_status "Deleting ArgoCD application from argocd namespace..."
         kubectl delete application argocd-demo-app -n argocd
-        print_success "ArgoCD application deleted"
+        print_success "ArgoCD application deleted from argocd namespace"
     else
         print_warning "ArgoCD application not found"
     fi
     
-    # Delete Kubernetes resources
-    print_status "Deleting Kubernetes resources..."
+    # Delete Kubernetes resources from demo-app namespace
+    print_status "Deleting Kubernetes resources from demo-app namespace..."
     
     # Delete deployment
-    if kubectl get deployment argocd-demo-app &> /dev/null; then
-        kubectl delete deployment argocd-demo-app
-        print_success "Deployment deleted"
+    if kubectl get deployment argocd-demo-app -n demo-app &> /dev/null; then
+        kubectl delete deployment argocd-demo-app -n demo-app
+        print_success "Deployment deleted from demo-app namespace"
     fi
     
     # Delete service
-    if kubectl get service argocd-demo-app-service &> /dev/null; then
-        kubectl delete service argocd-demo-app-service
-        print_success "Service deleted"
+    if kubectl get service argocd-demo-app-service -n demo-app &> /dev/null; then
+        kubectl delete service argocd-demo-app-service -n demo-app
+        print_success "Service deleted from demo-app namespace"
     fi
     
     # Delete pods (if any remain)
-    if kubectl get pods -l app=argocd-demo-app &> /dev/null; then
-        kubectl delete pods -l app=argocd-demo-app
-        print_success "Pods deleted"
+    if kubectl get pods -l app=argocd-demo-app -n demo-app &> /dev/null; then
+        kubectl delete pods -l app=argocd-demo-app -n demo-app
+        print_success "Pods deleted from demo-app namespace"
+    fi
+    
+    # Delete demo-app namespace
+    if kubectl get namespace demo-app &> /dev/null; then
+        print_status "Deleting demo-app namespace..."
+        kubectl delete namespace demo-app
+        print_success "demo-app namespace deleted"
     fi
     
     print_success "Demo application cleanup completed"
@@ -73,11 +80,11 @@ cleanup_demo_app() {
 cleanup_argocd() {
     print_status "Cleaning up ArgoCD..."
     
-    # Delete ArgoCD Helm release
-    if helm list | grep -q "argocd-demo"; then
-        print_status "Uninstalling ArgoCD..."
-        helm uninstall argocd-demo
-        print_success "ArgoCD uninstalled"
+    # Delete ArgoCD Helm release from argocd namespace
+    if helm list -n argocd | grep -q "argocd-demo"; then
+        print_status "Uninstalling ArgoCD from argocd namespace..."
+        helm uninstall argocd-demo -n argocd
+        print_success "ArgoCD uninstalled from argocd namespace"
     else
         print_warning "ArgoCD Helm release not found"
     fi

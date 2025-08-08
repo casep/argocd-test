@@ -25,10 +25,13 @@ A quick reference guide for demonstrating GitOps principles with ArgoCD.
 argocd app list
 
 # Check application status
-kubectl get pods -l app=argocd-demo-app
+kubectl get pods -l app=argocd-demo-app -n demo-app
 
 # Access the application
-minikube service argocd-demo-app-service
+minikube service argocd-demo-app-service -n demo-app
+
+# Check ArgoCD is running in argocd namespace
+kubectl get pods -n argocd | grep argocd-demo-server
 ```
 
 ## 🎬 Demo Script

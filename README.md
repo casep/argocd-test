@@ -9,6 +9,7 @@ This demo includes:
 - **Kubernetes Manifests**: Deployment and service configurations
 - **ArgoCD Configuration**: Automated GitOps deployment
 - **Minikube Setup**: Local development environment
+- **Namespace Separation**: ArgoCD in `argocd` namespace, demo app in `demo-app` namespace
 
 ## 📁 Project Structure
 
@@ -74,11 +75,11 @@ minikube service argocd-demo-app-service
 kubectl create namespace argocd
 helm repo add argo https://argoproj.github.io/argo-helm
 
-# Install ArgoCD
-helm install argocd-demo argo/argo-cd -f argocd-custom-values.yaml
+# Install ArgoCD in argocd namespace
+helm install argocd-demo argo/argo-cd -f argocd-custom-values.yaml -n argocd
 
 # Get admin password
-kubectl -n default get secret argocd-initial-admin-secret -o jsonpath="{.data.password}" | base64 -d
+kubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath="{.data.password}" | base64 -d
 ```
 
 ### Step 3: Deploy Demo Application
@@ -139,12 +140,12 @@ Edit `simple-app/index.html`:
 ### ArgoCD UI
 - **URL**: https://localhost:8080
 - **Username**: `admin`
-- **Password**: `admin123` (or get from secret)
+- **Password**: `admin123` (or get from secret: `kubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath="{.data.password}" | base64 -d`)
 
 ### Demo Application
-- **Minikube Service**: `minikube service argocd-demo-app-service`
+- **Minikube Service**: `minikube service argocd-demo-app-service -n demo-app`
 - **Direct IP**: `http://192.168.49.2:30081`
-- **Port Forward**: `kubectl port-forward service/argocd-demo-app-service 8081:80`
+- **Port Forward**: `kubectl port-forward service/argocd-demo-app-service -n demo-app 8081:80`
   - Then access: `http://localhost:8081`
 
 ## 🐳 Docker Image Management
@@ -205,12 +206,12 @@ argocd app list
 argocd app get argocd-demo-app
 
 # Check Kubernetes resources
-kubectl get pods -l app=argocd-demo-app
-kubectl get svc argocd-demo-app-service
+kubectl get pods -l app=argocd-demo-app -n demo-app
+kubectl get svc argocd-demo-app-service -n demo-app
 
 # Check logs
-kubectl logs -l app=argocd-demo-app
-kubectl logs -n default deployment/argocd-demo-server
+kubectl logs -l app=argocd-demo-app -n demo-app
+kubectl logs -n argocd deployment/argocd-demo-server
 
 # Force sync
 argocd app sync argocd-demo-app
