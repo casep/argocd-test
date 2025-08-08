@@ -16,7 +16,7 @@ spec:
     spec:
       containers:
       - name: argocd-demo-app
-        image: your-registry/argocd-demo-app:latest
+        image: nginx:alpine
         ports:
         - containerPort: 80
         resources:
