@@ -53,9 +53,35 @@ This repository contains a simple web application to demonstrate ArgoCD's GitOps
 
 2. Check the application status in ArgoCD UI (http://localhost:8080)
 
-### 4. Access Your Application
+### 4. Deploy to Minikube
 
-The application will be available on NodePort 30080:
+Use the provided script to deploy to your Minikube cluster:
+```bash
+./deploy-to-minikube.sh
+```
+
+### 5. Access Your Application
+
+Since you're running on Minikube, you can access your application in several ways:
+
+**Option 1: Using Minikube service (Recommended)**
+```bash
+minikube service argocd-demo-app-service
+```
+
+**Option 2: Using Minikube IP**
+```bash
+# Get Minikube IP and access directly
+curl http://$(minikube ip):30080
+```
+
+**Option 3: Using port-forward**
+```bash
+kubectl port-forward service/argocd-demo-app-service 8081:80
+# Then access at http://localhost:8081
+```
+
+**Check service status:**
 ```bash
 kubectl get svc argocd-demo-app-service
 ```
@@ -118,6 +144,24 @@ kubectl get svc argocd-demo-app-service
 1. **Image Pull Errors**: Ensure your Docker image is accessible and the registry credentials are configured
 2. **Sync Issues**: Check ArgoCD application logs for sync errors
 3. **Service Not Accessible**: Verify the NodePort service is properly configured
+
+## Minikube-Specific Notes
+
+- **Same Cluster**: Your application deploys to the same Minikube cluster where ArgoCD is running
+- **Resource Limits**: Minikube has limited resources, so the app uses minimal CPU/memory
+- **Image Registry**: For local development, you can use Minikube's built-in registry:
+  ```bash
+  # Enable Minikube registry
+  minikube addons enable registry
+  
+  # Build image directly in Minikube
+  eval $(minikube docker-env)
+  docker build -t argocd-demo-app:latest simple-app/
+  
+  # Update deployment to use local image
+  # Change image: argocd-demo-app:latest (no registry prefix)
+  ```
+- **Access**: Use `minikube service` command for easiest access to your application
 
 ## Next Steps
 
