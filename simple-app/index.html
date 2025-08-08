@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ArgoCD Demo App</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .container {
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            text-align: center;
+            max-width: 600px;
+        }
+        
+        h1 {
+            color: #4a5568;
+            margin-bottom: 20px;
+            font-size: 2.5em;
+        }
+        
+        .message {
+            color: #2d3748;
+            font-size: 1.2em;
+            line-height: 1.6;
+            margin-bottom: 30px;
+        }
+        
+        .color-box {
+            width: 100px;
+            height: 100px;
+            margin: 10px;
+            border-radius: 10px;
+            display: inline-block;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        
+        .color-1 { background-color: #ff6b6b; }
+        .color-2 { background-color: #4ecdc4; }
+        .color-3 { background-color: #45b7d1; }
+        .color-4 { background-color: #96ceb4; }
+        
+        .version {
+            margin-top: 30px;
+            padding: 10px;
+            background-color: #f7fafc;
+            border-radius: 5px;
+            color: #718096;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🚀 ArgoCD Demo App</h1>
+        
+        <div class="message">
+            Welcome to our GitOps demonstration! This app shows how ArgoCD automatically deploys changes from Git commits.
+        </div>
+        
+        <div class="color-box color-1"></div>
+        <div class="color-box color-2"></div>
+        <div class="color-box color-3"></div>
+        <div class="color-box color-4"></div>
+        
+        <div class="version">
+            Version: v1.0.0 | Deployed via ArgoCD
+        </div>
+    </div>
+</body>
+</html>
