@@ -1,241 +1,226 @@
-# ArgoCD GitOps Demo Application
+# ArgoCD GitOps Demo Project
 
-A simple web application demonstrating GitOps principles with ArgoCD on Minikube. This project shows how changes to Git automatically trigger deployments through ArgoCD.
+A complete demonstration of GitOps principles using ArgoCD, featuring a simple web application that automatically redeploys when Git changes are committed.
 
-## 🎯 Project Overview
+## 🚀 Project Overview
 
-This demo includes:
-- **Simple Web App**: HTML application with customizable colors and text
-- **Kubernetes Manifests**: Deployment and service configurations
-- **ArgoCD Configuration**: Automated GitOps deployment
-- **Minikube Setup**: Local development environment
+This project demonstrates GitOps continuous delivery using ArgoCD on Minikube. The demo includes:
+
+- **ArgoCD**: Deployed in the `argocd` namespace using Helm
+- **Demo Application**: A customizable web app deployed in the `demo-app` namespace
+- **GitOps Workflow**: Automatic deployment triggered by Git commits
 - **Namespace Separation**: ArgoCD in `argocd` namespace, demo app in `demo-app` namespace
+- **ConfigMap-based**: HTML content served directly from Kubernetes ConfigMap (no Docker images needed)
 
-## 📁 Project Structure
-
-```
-argocd-test/
-├── simple-app/
-│   ├── index.html          # Web application with colors and text
-│   ├── Dockerfile          # Container configuration
-│   └── k8s/
-│       ├── deployment.yaml # Kubernetes deployment
-│       └── service.yaml    # Kubernetes service
-├── argocd-app.yaml         # ArgoCD application configuration
-├── deploy-argocd.sh        # ArgoCD installation script
-├── deploy-to-minikube.sh   # Minikube deployment script
-├── build-and-push.sh       # Docker image build script
-└── README.md              # This file
-```
-
-## 🚀 Quick Start
+## 🎯 Quick Start
 
 ### Prerequisites
-- Minikube installed and running
+- Minikube running
 - kubectl configured
-- Docker installed
-- Git repository (GitHub/GitLab)
+- Helm installed
+- Git repository access
 
 ### 1. Deploy ArgoCD
 ```bash
-# Deploy ArgoCD to Minikube
 ./deploy-argocd.sh
 ```
 
 ### 2. Deploy Demo Application
 ```bash
-# Deploy the demo app using ArgoCD
 ./deploy-to-minikube.sh
 ```
 
 ### 3. Access Applications
-```bash
-# Access ArgoCD UI
-kubectl port-forward service/argocd-demo-server -n default 8080:443
-# Open: https://localhost:8080 (admin/admin123)
+- **ArgoCD UI**: https://localhost:8080 (admin / password from script)
+- **Demo App**: http://localhost:8081
 
-# Access Demo App
-minikube service argocd-demo-app-service
-# Or: http://192.168.49.2:30081
+## 📁 Project Structure
+
+```
+argocd-test/
+├── deploy-argocd.sh          # Deploy ArgoCD using Helm
+├── deploy-to-minikube.sh     # Deploy demo app via ArgoCD
+├── cleanup.sh                # Cleanup resources
+├── argocd-custom-values.yaml # ArgoCD Helm values
+├── argocd-app.yaml          # ArgoCD Application definition
+├── simple-app/
+│   └── k8s/
+│       ├── deployment.yaml   # Demo app deployment
+│       ├── service.yaml      # Demo app service
+│       └── configmap.yaml    # HTML content as ConfigMap
+├── README.md                 # This file
+└── DEMO_GUIDE.md            # Demo presentation guide
 ```
 
 ## 🔧 Detailed Setup
 
-### Step 1: Prepare Git Repository
-1. Push this code to your Git repository
-2. Update `argocd-app.yaml` with your repository URL:
-   ```yaml
-   source:
-     repoURL: https://github.com/YOUR_USERNAME/YOUR_REPO_NAME.git
-   ```
+### Deploy ArgoCD
+The `deploy-argocd.sh` script:
+- Creates `argocd` namespace
+- Installs ArgoCD using Helm
+- Configures NodePort service for external access
+- Waits for pods to be ready
+- Retrieves admin password
 
-### Step 2: Deploy ArgoCD
+### Deploy Demo Application
+The `deploy-to-minikube.sh` script:
+- Creates `demo-app` namespace
+- Applies Kubernetes manifests
+- Creates ArgoCD Application
+- Sets up port forwarding
+
+### Application Architecture
+- **Deployment**: 2 replicas of nginx:alpine
+- **Service**: NodePort on port 30081
+- **ConfigMap**: Contains the HTML content
+- **Volume Mounts**: ConfigMap mounted to `/usr/share/nginx/html`
+
+## 🎨 Customization
+
+### Modify the Demo App
+Edit `simple-app/k8s/configmap.yaml` to change:
+- Colors and styling
+- Text content
+- Version information
+
+### GitOps Workflow
+1. Make changes to `configmap.yaml`
+2. Commit and push to Git
+3. ArgoCD automatically detects changes
+4. Application redeploys with new content
+
+## 📊 Monitoring
+
+### Check ArgoCD Status
 ```bash
-# Create namespace and add Helm repos
-kubectl create namespace argocd
-helm repo add argo https://argoproj.github.io/argo-helm
-
-# Install ArgoCD in argocd namespace
-helm install argocd-demo argo/argo-cd -f argocd-custom-values.yaml -n argocd
-
-# Get admin password
-kubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath="{.data.password}" | base64 -d
+kubectl get pods -n argocd
+kubectl get applications -n argocd
 ```
 
-### Step 3: Deploy Demo Application
+### Check Demo App Status
 ```bash
-# Apply ArgoCD application
-kubectl apply -f argocd-app.yaml
-
-# Check status
-argocd app list
+kubectl get pods -n demo-app
+kubectl get svc -n demo-app
 ```
 
-## 🎨 Customizing the Application
+### View Logs
+```bash
+# ArgoCD logs
+kubectl logs -n argocd deployment/argocd-demo-argocd-server
 
-### Change Colors
-Edit `simple-app/index.html`:
-```css
-.color-1 { background-color: #ff0000; } /* Red */
-.color-2 { background-color: #00ff00; } /* Green */
-.color-3 { background-color: #0000ff; } /* Blue */
-.color-4 { background-color: #ffff00; } /* Yellow */
+# Demo app logs
+kubectl logs -n demo-app deployment/argocd-demo-app
 ```
-
-### Change Text
-```html
-<h1>🎨 My Custom ArgoCD Demo</h1>
-<div class="message">
-  This is my updated application with new colors!
-</div>
-```
-
-### Change Version
-```html
-<div class="version">
-    Version: v2.0.0 | Deployed via ArgoCD
-</div>
-```
-
-## 🔄 GitOps Workflow
-
-### Making Changes
-1. **Edit the code**: Modify `simple-app/index.html`
-2. **Build image**: `./build-and-push.sh`
-3. **Commit changes**: 
-   ```bash
-   git add .
-   git commit -m "Update app with new colors and text"
-   git push origin main
-   ```
-4. **Watch ArgoCD**: Automatically syncs and deploys changes
-
-### Monitoring
-- **ArgoCD UI**: Check application status and sync history
-- **Application Logs**: `kubectl logs -l app=argocd-demo-app`
-- **Service Status**: `kubectl get svc argocd-demo-app-service`
 
 ## 🌐 Access URLs
 
 ### ArgoCD UI
 - **URL**: https://localhost:8080
 - **Username**: `admin`
-- **Password**: `admin123` (or get from secret: `kubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath="{.data.password}" | base64 -d`)
+- **Password**: Retrieved from `deploy-argocd.sh` output
+- **Port Forward**: `kubectl port-forward service/argocd-demo-server -n argocd 8080:443`
 
 ### Demo Application
-- **Minikube Service**: `minikube service argocd-demo-app-service -n demo-app`
-- **Direct IP**: `http://192.168.49.2:30081`
+- **URL**: http://localhost:8081
 - **Port Forward**: `kubectl port-forward service/argocd-demo-app-service -n demo-app 8081:80`
-  - Then access: `http://localhost:8081`
+- **Direct Access**: `minikube service argocd-demo-app-service -n demo-app`
 
-## 🐳 Docker Image Management
+## 🧹 Cleanup
 
-### Build Custom Image
+### Remove Demo Application
 ```bash
-# Update build-and-push.sh with your registry
-REGISTRY="your-registry"
-
-# Build and push
-./build-and-push.sh
-
-# Update deployment.yaml
-image: your-registry/argocd-demo-app:latest
+./cleanup.sh
 ```
 
-### Use Local Minikube Registry
+### Remove Everything (including ArgoCD)
 ```bash
-# Enable Minikube registry
-minikube addons enable registry
-
-# Build in Minikube context
-eval $(minikube docker-env)
-docker build -t argocd-demo-app:latest simple-app/
-
-# Update deployment to use local image
-image: argocd-demo-app:latest
+./cleanup.sh --all
 ```
 
 ## 🔍 Troubleshooting
 
 ### Common Issues
 
-1. **Port Conflicts**
-   - ArgoCD uses NodePort 30080
-   - Demo app uses NodePort 30081
-   - Change ports in `service.yaml` if needed
-
-2. **Image Pull Errors**
-   - Ensure Docker image exists and is accessible
-   - Check registry credentials
-   - Use public images for testing (nginx:alpine)
-
-3. **Sync Issues**
-   - Check ArgoCD application logs
-   - Verify Git repository URL and path
-   - Ensure manifests are valid
-
-4. **Service Not Accessible**
-   - Check service status: `kubectl get svc`
-   - Verify NodePort configuration
-   - Use `minikube service` command
-
-### Useful Commands
+#### Port Already in Use
 ```bash
-# Check ArgoCD status
-argocd app list
-argocd app get argocd-demo-app
+# Check what's using the port
+lsof -i :8080
+lsof -i :8081
 
-# Check Kubernetes resources
-kubectl get pods -l app=argocd-demo-app -n demo-app
-kubectl get svc argocd-demo-app-service -n demo-app
-
-# Check logs
-kubectl logs -l app=argocd-demo-app -n demo-app
-kubectl logs -n argocd deployment/argocd-demo-server
-
-# Force sync
-argocd app sync argocd-demo-app
+# Kill the process or use different ports
 ```
 
-## 📚 Learning Resources
+#### Pods Not Ready
+```bash
+# Check pod status
+kubectl get pods -n demo-app
+kubectl describe pod <pod-name> -n demo-app
+
+# Check events
+kubectl get events -n demo-app --sort-by='.lastTimestamp'
+```
+
+#### ConfigMap Not Mounted
+```bash
+# Verify ConfigMap exists
+kubectl get configmap -n demo-app
+
+# Check volume mounts
+kubectl describe deployment argocd-demo-app -n demo-app
+
+# Force restart deployment
+kubectl rollout restart deployment/argocd-demo-app -n demo-app
+```
+
+#### ArgoCD Application Issues
+```bash
+# Check application status
+argocd app list -n argocd
+
+# Sync application
+argocd app sync argocd-demo-app -n argocd
+
+# View application details
+argocd app get argocd-demo-app -n argocd
+```
+
+### Reset Everything
+```bash
+# Clean all resources
+./cleanup.sh --all
+
+# Restart Minikube if needed
+minikube stop
+minikube start
+
+# Redeploy
+./deploy-argocd.sh
+./deploy-to-minikube.sh
+```
+
+## 📚 Resources
 
 - [ArgoCD Documentation](https://argo-cd.readthedocs.io/)
-- [GitOps Principles](https://www.gitops.tech/)
-- [Minikube Documentation](https://minikube.sigs.k8s.io/)
-- [Kubernetes Manifests](https://kubernetes.io/docs/concepts/overview/working-with-objects/)
+- [Kubernetes ConfigMaps](https://kubernetes.io/docs/concepts/configuration/configmap/)
+- [Helm Charts](https://helm.sh/docs/)
+- [Minikube](https://minikube.sigs.k8s.io/)
 
 ## 🤝 Contributing
 
 1. Fork the repository
 2. Create a feature branch
 3. Make your changes
-4. Test the GitOps workflow
+4. Test the deployment
 5. Submit a pull request
 
 ## 📄 License
 
 This project is open source and available under the [MIT License](LICENSE).
 
+## 🎯 Demo Guide
+
+For a quick reference during presentations, see [DEMO_GUIDE.md](DEMO_GUIDE.md).
+
 ---
 
-**Happy GitOps! 🚀**
+**Happy GitOps-ing! 🚀**
