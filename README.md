@@ -2,7 +2,7 @@
 
 A complete demonstration of GitOps principles using ArgoCD, featuring a simple web application that automatically redeploys when Git changes are committed.
 
-## 🚀 Project Overview
+## Project Overview
 
 This project demonstrates GitOps continuous delivery using ArgoCD on Minikube. The demo includes:
 
@@ -13,7 +13,7 @@ This project demonstrates GitOps continuous delivery using ArgoCD on Minikube. T
 - **ConfigMap-based**: HTML content served directly from Kubernetes ConfigMap (no Docker images needed)
 - **Webhook Support**: Automatic sync triggered by Git webhooks
 
-## 🎯 Quick Start
+## Quick Start
 
 ### Prerequisites
 - Minikube running
@@ -40,7 +40,7 @@ This project demonstrates GitOps continuous delivery using ArgoCD on Minikube. T
 ### 4. Set Up Webhooks (Optional)
 For automatic deployments on Git pushes, see [WEBHOOK_SETUP.md](WEBHOOK_SETUP.md)
 
-## 📁 Project Structure
+## Project Structure
 
 ```
 argocd-test/
@@ -60,7 +60,7 @@ argocd-test/
 └── HELM_COMMANDS.md         # Helm commands reference
 ```
 
-## 🔧 Detailed Setup
+## Detailed Setup
 
 ### Deploy ArgoCD
 The `deploy-argocd.sh` script:
@@ -70,19 +70,15 @@ The `deploy-argocd.sh` script:
 - Waits for pods to be ready
 - Retrieves admin password
 
-**⚠️ IMPORTANT**: When using Helm manually, **ALWAYS** include the `-n argocd` flag:
+When running manually
 ```bash
 # ✅ CORRECT - Deploys in argocd namespace
 helm install argocd-demo argo/argo-cd -f argocd-values.yaml -n argocd
-
-# ❌ WRONG - Deploys in default namespace
-helm install argocd-demo argo/argo-cd -f argocd-values.yaml
 ```
 
 See [HELM_COMMANDS.md](HELM_COMMANDS.md) for complete reference.
 
-#### Configuration
-**Minimal ArgoCD Setup**:
+#### K8s components for ArgoCD
 - **ArgoCD Server** - UI and API (1 replica)
 - **Application Controller** - Manages deployments (1 replica)
 - **Repo Server** - Reads Git repositories (1 replica)
@@ -90,22 +86,22 @@ See [HELM_COMMANDS.md](HELM_COMMANDS.md) for complete reference.
 
 **Why Each Service is Required**:
 
-**🔴 Redis (REQUIRED)**
+** Redis (REQUIRED)**
 - **Purpose**: Caching, session management, and internal communication between ArgoCD components
 - **Why Required**: ArgoCD cannot function without Redis - it's used for storing application state, caching Git repository data, and coordinating between server, controller, and repo-server
 - **Demo Impact**: Without Redis, you'll get "failed to list refs: dial tcp: lookup argocd-redis" errors
 
-**🟡 ApplicationSet Controller (ENABLED for Demo)**
+** ApplicationSet Controller (ENABLED for Demo)**
 - **Purpose**: Manages multiple applications and provides advanced GitOps workflows
 - **Why Enabled**: Allows ArgoCD to handle complex application deployments and provides better GitOps capabilities
 - **Demo Impact**: Enables the demo app to be managed properly through ArgoCD
 
-**🟢 Dex Authentication (DISABLED for Demo)**
+** Dex Authentication (DISABLED for Demo)**
 - **Purpose**: Provides SSO and external authentication integration
 - **Why Disabled**: For demo simplicity - uses basic admin/admin authentication instead
 - **Production**: Should be enabled for proper security in production environments
 
-**🔵 HA Mode (DISABLED for Demo)**
+** HA Mode (DISABLED for Demo)**
 - **Purpose**: High availability with multiple instances and failover
 - **Why Disabled**: Requires more resources and complexity - single instances are sufficient for demos
 - **Production**: Enable for production reliability
@@ -133,7 +129,7 @@ The `deploy-to-minikube.sh` script:
 - **ConfigMap**: Contains the HTML content
 - **Volume Mounts**: ConfigMap mounted to `/usr/share/nginx/html`
 
-## 🎨 Customization
+## Customization
 
 ### Modify the Demo App
 Edit `simple-app/k8s/configmap.yaml` to change:
@@ -147,7 +143,7 @@ Edit `simple-app/k8s/configmap.yaml` to change:
 3. ArgoCD automatically detects changes
 4. Application redeploys with new content
 
-## 📊 Monitoring
+## Monitoring
 
 ### Check ArgoCD Status
 ```bash
@@ -170,7 +166,7 @@ kubectl logs -n argocd deployment/argocd-demo-argocd-server
 kubectl logs -n demo-app deployment/argocd-demo-app
 ```
 
-## 🌐 Access URLs
+## Access URLs
 
 ### ArgoCD UI
 - **URL**: https://localhost:8080
@@ -195,20 +191,14 @@ kubectl logs -n demo-app deployment/argocd-demo-app
 ./cleanup.sh --all
 ```
 
-## 🔍 Troubleshooting
+## ArgoCD Troubleshooting
 
-### Common Issues
-
-#### Port Already in Use
 ```bash
-# Check what's using the port
+# Checking ports
 lsof -i :8080
 lsof -i :8081
-
-# Kill the process or use different ports
 ```
 
-#### Pods Not Ready
 ```bash
 # Check pod status
 kubectl get pods -n demo-app
@@ -218,7 +208,6 @@ kubectl describe pod <pod-name> -n demo-app
 kubectl get events -n demo-app --sort-by='.lastTimestamp'
 ```
 
-#### ConfigMap Not Mounted
 ```bash
 # Verify ConfigMap exists
 kubectl get configmap -n demo-app
@@ -230,7 +219,7 @@ kubectl describe deployment argocd-demo-app -n demo-app
 kubectl rollout restart deployment/argocd-demo-app -n demo-app
 ```
 
-#### ArgoCD Application Issues
+# App troubleshooting
 ```bash
 # Check application status
 argocd app list -n argocd
@@ -242,7 +231,6 @@ argocd app sync argocd-demo-app -n argocd
 argocd app get argocd-demo-app -n argocd
 ```
 
-### Reset Everything
 ```bash
 # Clean all resources
 ./cleanup.sh --all
@@ -255,30 +243,3 @@ minikube start
 ./deploy-argocd.sh
 ./deploy-to-minikube.sh
 ```
-
-## 📚 Resources
-
-- [ArgoCD Documentation](https://argo-cd.readthedocs.io/)
-- [Kubernetes ConfigMaps](https://kubernetes.io/docs/concepts/configuration/configmap/)
-- [Helm Charts](https://helm.sh/docs/)
-- [Minikube](https://minikube.sigs.k8s.io/)
-
-## 🤝 Contributing
-
-1. Fork the repository
-2. Create a feature branch
-3. Make your changes
-4. Test the deployment
-5. Submit a pull request
-
-## 📄 License
-
-This project is open source and available under the [MIT License](LICENSE).
-
-## 🎯 Demo Guide
-
-For a quick reference during presentations, see [DEMO_GUIDE.md](DEMO_GUIDE.md).
-
----
-
-**Happy GitOps-ing! 🚀**
