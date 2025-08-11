@@ -24,4 +24,6 @@ spec:
         duration: 5s
         factor: 2
         maxDuration: 3m
+    # Faster sync interval (30 seconds instead of default 3-5 minutes)
+    syncInterval: 30s
   revisionHistoryLimit: 10
