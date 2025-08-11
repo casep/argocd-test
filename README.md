@@ -11,6 +11,7 @@ This project demonstrates GitOps continuous delivery using ArgoCD on Minikube. T
 - **GitOps Workflow**: Automatic deployment triggered by Git commits
 - **Namespace Separation**: ArgoCD in `argocd` namespace, demo app in `demo-app` namespace
 - **ConfigMap-based**: HTML content served directly from Kubernetes ConfigMap (no Docker images needed)
+- **Webhook Support**: Automatic sync triggered by Git webhooks
 
 ## 🎯 Quick Start
 
@@ -34,6 +35,9 @@ This project demonstrates GitOps continuous delivery using ArgoCD on Minikube. T
 - **ArgoCD UI**: https://localhost:8080 (admin / password from script)
 - **Demo App**: http://localhost:8081
 
+### 4. Set Up Webhooks (Optional)
+For automatic deployments on Git pushes, see [WEBHOOK_SETUP.md](WEBHOOK_SETUP.md)
+
 ## 📁 Project Structure
 
 ```
@@ -49,7 +53,8 @@ argocd-test/
 │       ├── service.yaml      # Demo app service
 │       └── configmap.yaml    # HTML content as ConfigMap
 ├── README.md                 # This file
-└── DEMO_GUIDE.md            # Demo presentation guide
+├── DEMO_GUIDE.md            # Demo presentation guide
+└── WEBHOOK_SETUP.md         # Webhook configuration guide
 ```
 
 ## 🔧 Detailed Setup
