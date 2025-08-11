@@ -72,7 +72,7 @@ The `deploy-argocd.sh` script:
 
 When running manually
 ```bash
-# ✅ CORRECT - Deploys in argocd namespace
+# Deploys in argocd namespace
 helm install argocd-demo argo/argo-cd -f argocd-values.yaml -n argocd
 ```
 
@@ -179,7 +179,7 @@ kubectl logs -n demo-app deployment/argocd-demo-app
 - **Port Forward**: `kubectl port-forward service/argocd-demo-app-service -n demo-app 8081:80`
 - **Direct Access**: `minikube service argocd-demo-app-service -n demo-app`
 
-## 🧹 Cleanup
+## Cleanup
 
 ### Remove Demo Application
 ```bash
