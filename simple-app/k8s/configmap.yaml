@@ -74,7 +74,7 @@ data:
             <h1>ArgoCD Demo App</h1>
             
             <div class="message">
-                Welcome to our GitOps demonstration! This app shows how ArgoCD automatically deploys changes from Git commits.
+                This is GitOps demonstration app! This app shows how ArgoCD automatically deploys changes from Git commits.
             </div>
             
             <div class="color-box color-1"></div>
@@ -83,7 +83,7 @@ data:
             <div class="color-box color-4"></div>
             
             <div class="version">
-                Version: v1.0.0 | Deployed via ArgoCD
+                Version: v1.0.0 | Deployed via ArgoCD | Heshan D
             </div>
         </div>
     </body>
