@@ -1,0 +1,43 @@
+# ArgoCD Values - Essential Services for Demo
+# This configuration enables the minimum required services for ArgoCD to function
+
+# Global namespace override
+global:
+  namespaceOverride: argocd
+
+# Server configuration (UI and API)
+server:
+  service:
+    type: NodePort
+  replicas: 1
+
+# Application controller (manages deployments)
+controller:
+  replicas: 1
+
+# Repo server (reads Git repositories)
+repoServer:
+  replicas: 1
+
+# Redis - REQUIRED for ArgoCD to function
+# ArgoCD uses Redis for caching, session management, and internal communication
+redis:
+  enabled: true
+  # Single instance for demo
+  replicas: 1
+
+# ApplicationSet controller - ENABLED for demo
+# This allows ArgoCD to manage multiple applications and provides better GitOps workflows
+applicationSet:
+  enabled: true
+  replicas: 1
+
+# Dex (authentication) - DISABLED for demo simplicity
+# In production, you'd want this enabled for proper authentication
+dex:
+  enabled: false
+
+# HA mode - DISABLED for demo
+# High availability requires multiple instances and more resources
+ha:
+  enabled: false

@@ -33,7 +33,9 @@ This project demonstrates GitOps continuous delivery using ArgoCD on Minikube. T
 
 ### 3. Access Applications
 - **ArgoCD UI**: https://localhost:8080 (admin / password from script)
-- **Demo App**: http://localhost:8081
+- **Demo App**: http://localhost:8081 (automatically port-forwarded)
+
+**Note**: The demo app port-forward starts automatically when you run `./deploy-to-minikube.sh`
 
 ### 4. Set Up Webhooks (Optional)
 For automatic deployments on Git pushes, see [WEBHOOK_SETUP.md](WEBHOOK_SETUP.md)
@@ -45,7 +47,7 @@ argocd-test/
 ├── deploy-argocd.sh          # Deploy ArgoCD using Helm
 ├── deploy-to-minikube.sh     # Deploy demo app via ArgoCD
 ├── cleanup.sh                # Cleanup resources
-├── argocd-custom-values.yaml # ArgoCD Helm values
+├── argocd-values.yaml        # ArgoCD Helm values (minimal config)
 ├── argocd-app.yaml          # ArgoCD Application definition
 ├── simple-app/
 │   └── k8s/
@@ -54,7 +56,8 @@ argocd-test/
 │       └── configmap.yaml    # HTML content as ConfigMap
 ├── README.md                 # This file
 ├── DEMO_GUIDE.md            # Demo presentation guide
-└── WEBHOOK_SETUP.md         # Webhook configuration guide
+├── WEBHOOK_SETUP.md         # Webhook configuration guide
+└── HELM_COMMANDS.md         # Helm commands reference
 ```
 
 ## 🔧 Detailed Setup
@@ -62,17 +65,67 @@ argocd-test/
 ### Deploy ArgoCD
 The `deploy-argocd.sh` script:
 - Creates `argocd` namespace
-- Installs ArgoCD using Helm
+- Installs ArgoCD using Helm with minimal configuration
 - Configures NodePort service for external access
 - Waits for pods to be ready
 - Retrieves admin password
+
+**⚠️ IMPORTANT**: When using Helm manually, **ALWAYS** include the `-n argocd` flag:
+```bash
+# ✅ CORRECT - Deploys in argocd namespace
+helm install argocd-demo argo/argo-cd -f argocd-values.yaml -n argocd
+
+# ❌ WRONG - Deploys in default namespace
+helm install argocd-demo argo/argo-cd -f argocd-values.yaml
+```
+
+See [HELM_COMMANDS.md](HELM_COMMANDS.md) for complete reference.
+
+#### Configuration
+**Minimal ArgoCD Setup**:
+- **ArgoCD Server** - UI and API (1 replica)
+- **Application Controller** - Manages deployments (1 replica)
+- **Repo Server** - Reads Git repositories (1 replica)
+- **Essential services only** - Perfect for demos and learning
+
+**Why Each Service is Required**:
+
+**🔴 Redis (REQUIRED)**
+- **Purpose**: Caching, session management, and internal communication between ArgoCD components
+- **Why Required**: ArgoCD cannot function without Redis - it's used for storing application state, caching Git repository data, and coordinating between server, controller, and repo-server
+- **Demo Impact**: Without Redis, you'll get "failed to list refs: dial tcp: lookup argocd-redis" errors
+
+**🟡 ApplicationSet Controller (ENABLED for Demo)**
+- **Purpose**: Manages multiple applications and provides advanced GitOps workflows
+- **Why Enabled**: Allows ArgoCD to handle complex application deployments and provides better GitOps capabilities
+- **Demo Impact**: Enables the demo app to be managed properly through ArgoCD
+
+**🟢 Dex Authentication (DISABLED for Demo)**
+- **Purpose**: Provides SSO and external authentication integration
+- **Why Disabled**: For demo simplicity - uses basic admin/admin authentication instead
+- **Production**: Should be enabled for proper security in production environments
+
+**🔵 HA Mode (DISABLED for Demo)**
+- **Purpose**: High availability with multiple instances and failover
+- **Why Disabled**: Requires more resources and complexity - single instances are sufficient for demos
+- **Production**: Enable for production reliability
+
+**Manual Deployment**:
+```bash
+helm install argocd-demo argo/argo-cd -f argocd-values.yaml -n argocd
+```
 
 ### Deploy Demo Application
 The `deploy-to-minikube.sh` script:
 - Creates `demo-app` namespace
 - Applies Kubernetes manifests
 - Creates ArgoCD Application
+- **Automatically starts port-forwarding** for easy access
 - Sets up port forwarding
+
+**Access URLs after deployment:**
+- **Demo App**: http://localhost:8081 (automatic port-forward)
+- **ArgoCD UI**: https://localhost:8080 (admin / password from script)
 
 ### Application Architecture
 - **Deployment**: 2 replicas of nginx:alpine

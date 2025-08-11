@@ -102,11 +102,27 @@ kubectl get svc argocd-demo-app-service -n demo-app 2>/dev/null || print_warning
 
 echo ""
 print_success "Deployment completed!"
+
+# Start port-forward for the demo app
+print_status "Starting port-forward for demo application..."
+# Check if port 8081 is already in use
+if lsof -Pi :8081 -sTCP:LISTEN -t >/dev/null 2>&1; then
+    print_warning "Port 8081 is already in use. Skipping port-forward."
+    echo "You can start port-forward manually with:"
+    echo "kubectl port-forward service/argocd-demo-app-service -n demo-app 8081:80"
+else
+    kubectl port-forward service/argocd-demo-app-service -n demo-app 8081:80 &
+    PF_PID=$!
+    # Wait a moment for port-forward to start
+    sleep 3
+    echo "Port-forward started with PID: $PF_PID"
+fi
+
 echo ""
 echo "🎯 Access your application:"
 echo "1. Using Minikube service: ${GREEN}minikube service argocd-demo-app-service${NC}"
 echo "2. Using Minikube IP: ${GREEN}http://$(minikube ip):30081${NC}"
-echo "3. Using port-forward: ${GREEN}kubectl port-forward service/argocd-demo-app-service 8081:80${NC}"
+echo "3. Using port-forward: ${GREEN}http://localhost:8081${NC} (if started above)"
 echo ""
 echo "📱 ArgoCD UI: ${GREEN}http://localhost:8080${NC} (admin/admin123)"
 echo ""
@@ -115,3 +131,8 @@ echo "- Check app status: ${GREEN}argocd app list${NC}"
 echo "- View app details: ${GREEN}argocd app get argocd-demo-app${NC}"
 echo "- Check pods: ${GREEN}kubectl get pods -l app=argocd-demo-app${NC}"
 echo "- Check service: ${GREEN}kubectl get svc argocd-demo-app-service${NC}"
+if [ -n "$PF_PID" ]; then
+    echo "- Stop port-forward: ${GREEN}kill $PF_PID${NC}"
+else
+    echo "- Start port-forward: ${GREEN}kubectl port-forward service/argocd-demo-app-service -n demo-app 8081:80${NC}"
+fi
