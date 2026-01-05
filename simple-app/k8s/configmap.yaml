@@ -87,7 +87,7 @@ data:
             <div class="color-box color-4"></div>
             
             <div class="version">
-                Version: v1.0.1 | Deployed via ArgoCD | Casep
+                Version: v1.0.2 | Deployed via ArgoCD | Casep
             </div>
         </div>
     </body>
