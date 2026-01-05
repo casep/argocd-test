@@ -10,7 +10,7 @@ data:
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>ArgoCD Demo App</title>
+        <title>ArgoCD Demo App Deployment</title>
         <style>
             body {
                 font-family: 'Arial', sans-serif;
@@ -74,7 +74,11 @@ data:
             <h1>ArgoCD Demo App</h1>
             
             <div class="message">
-                This is GitOps demonstration app! This app shows how ArgoCD automatically deploys changes from Git commits.
+                This is GitOps demonstration app!
+                <br>
+                This app shows how ArgoCD automatically deploys changes from Git commits.
+                <br>
+                ONT test deplyment
             </div>
             
             <div class="color-box color-1"></div>
@@ -83,7 +87,7 @@ data:
             <div class="color-box color-4"></div>
             
             <div class="version">
-                Version: v1.0.0 | Deployed via ArgoCD | Heshan Dharmasena
+                Version: v1.0.1 | Deployed via ArgoCD | Casep
             </div>
         </div>
     </body>
